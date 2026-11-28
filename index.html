@@ -443,7 +443,31 @@ if(supabaseClient){
 // ======================================
 // HOME COURSE FOLDERS
 // ======================================
+async function loadApprovedCourses(){
+  unlockedCourses = [];
 
+  if(!currentUser || !supabaseClient) return;
+
+  const {data,error} = await supabaseClient
+    .from("payment_submissions")
+    .select("course_title")
+    .eq("user_id",currentUser.id)
+    .eq("status","approved");
+
+  if(error){
+    console.error("Course approval load error:",error);
+    renderFolders();
+    return;
+  }
+
+  unlockedCourses = [
+    ...new Set((data || [])
+      .map(item => item.course_title)
+      .filter(Boolean))
+  ];
+
+  renderFolders();
+             }
 function renderFolders(){
   const area = document.getElementById("courseFolders");
   area.innerHTML = "";
