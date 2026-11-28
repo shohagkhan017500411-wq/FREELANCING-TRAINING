@@ -519,21 +519,8 @@ function renderPurchase(){
     title.textContent = name;
 
     const price = document.createElement("p");
-    price.className = "note";  let courseCatalog = [];
-
-async function loadCourseCatalog(){
-  const {data,error} = await supabaseClient
-    .from("courses")
-    .select("title,price")
-    .order("id");
-
-  if(error){
-    console.error("Course price load error:",error);
-    return;
-  }
-
-  courseCatalog = data || [];
-}
+    price.className = "note";
+    price.textContent = "Course Price: Admin নির্ধারণ করবেন";
     price.textContent = "Course Price: Admin নির্ধারণ করবেন";
 
     const button = document.createElement("button");
