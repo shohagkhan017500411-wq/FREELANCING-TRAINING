@@ -380,21 +380,24 @@ async function loginUser(){
   enterWebsite();
 }
 
-function enterWebsite(){
+async function enterWebsite(){
   if(!currentUser) return;
 
   const meta = currentUser.user_metadata || {};
   const savedName = localStorage.getItem("profileName_" + currentUser.id);
+
   setProfileName(savedName || meta.full_name || currentUser.email);
 
   const savedImage = localStorage.getItem("profileImage_" + currentUser.id);
   showProfileImage(savedImage);
 
   document.getElementById("bottomNav").classList.remove("hidden");
+
   showPage("home");
-  renderFolders();
   renderPurchase();
-  showPaymentStatus();
+
+  await loadApprovedCourses();
+  await showPaymentStatus();
 }
 
 async function logout(){
