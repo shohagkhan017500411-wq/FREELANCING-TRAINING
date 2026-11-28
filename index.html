@@ -511,7 +511,8 @@ function copyNumber(){
   }
 }
 
-function submitPayment(){
+
+async function submitPayment(){
   if(!currentUser){
     alert("আগে Login করুন।");
     return;
@@ -520,34 +521,51 @@ function submitPayment(){
   const course = document.getElementById("selectedCourse").value;
   const sender = document.getElementById("senderNumber").value.trim();
   const trx = document.getElementById("transactionId").value.trim();
+  const method = document.getElementById("paymentMethod")?.value || "";
 
-  if(!sender || !trx){
-    alert("Sender Number এবং Transaction ID পূরণ করুন।");
+  if(!course || !sender || !trx || !method){
+    alert("সব তথ্য পূরণ করুন।");
     return;
   }
+
   if(!/^[0-9+ -]{8,20}$/.test(sender)){
     alert("সঠিক Sender Number লিখুন।");
     return;
   }
 
-  const key = "demoPayments_" + currentUser.id;
-  const payments = JSON.parse(localStorage.getItem(key) || "[]");
+  const studentName =
+    localStorage.getItem("profileName_" + currentUser.id) ||
+    currentUser.user_metadata?.full_name ||
+    currentUser.email ||
+    "Student";
 
-  payments.push({
-    course,
-    sender,
-    transactionId:trx,
-    status:"Pending",
-    date:new Date().toLocaleString()
-  });
+  const { error } = await supabaseClient
+    .from("payment_submissions")
+    .insert({
+      user_id: currentUser.id,
+      course_title: course,
+      student_name: studentName,
+      payment_method: method,
+      sender_number: sender,
+      transaction_id: trx,
+      status: "pending"
+    });
 
-  localStorage.setItem(key,JSON.stringify(payments));
+  if(error){
+    alert("Payment জমা হয়নি: " + error.message);
+    return;
+  }
+
   document.getElementById("senderNumber").value = "";
   document.getElementById("transactionId").value = "";
-  showPaymentStatus();
 
-  alert("ডেমো হিসেবে Payment Pending দেখানো হয়েছে। এটি Admin-এর কাছে পাঠানো হয়নি এবং কোর্স আনলক করেনি।");
+  if(typeof showPaymentStatus === "function"){
+    await showPaymentStatus();
+  }
+
+  alert("আপনার Payment সফলভাবে জমা হয়েছে। Admin যাচাই করবেন।");
 }
+
 
 function showPaymentStatus(){
   const area = document.getElementById("paymentStatus");
