@@ -394,7 +394,8 @@ async function enterWebsite(){
   document.getElementById("bottomNav").classList.remove("hidden");
 
   showPage("home");
-  renderPurchase();
+await loadCourseCatalog();
+renderPurchase();
 
   await loadApprovedCourses();
   await showPaymentStatus();
