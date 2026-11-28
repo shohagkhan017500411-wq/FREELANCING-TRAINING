@@ -534,9 +534,8 @@ function renderPurchase(){
 
     const price = document.createElement("p");
     price.className = "note";
-    price.textContent = "Course Price: Admin নির্ধারণ করবেন";
-    price.textContent = "Course Price: Admin নির্ধারণ করবেন";
-
+    const courseInfo = courseCatalog.find(c => c.title === name);
+price.textContent = "Course Fee: ৳" + (courseInfo?.price ?? "নির্ধারিত নয়");
     const button = document.createElement("button");
     button.className = "primary";
     button.textContent = "Buy Course";
