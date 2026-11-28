@@ -504,7 +504,21 @@ function renderFolders(){
 // ======================================
 // COURSE PURCHASE
 // ======================================
+let courseCatalog = [];
 
+async function loadCourseCatalog(){
+  const {data,error} = await supabaseClient
+    .from("courses")
+    .select("title,price")
+    .order("id");
+
+  if(error){
+    console.error("Course price load error:",error);
+    return;
+  }
+
+  courseCatalog = data || [];
+  }
 function renderPurchase(){
   const area = document.getElementById("purchaseCourses");
   const select = document.getElementById("selectedCourse");
