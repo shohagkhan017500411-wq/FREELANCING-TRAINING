@@ -142,15 +142,22 @@ label{display:block;margin-top:10px;color:#b9cde3}
 <label>Selected Course</label>
 <select id="selectedCourse"></select>
 <label>Sender Number</label>
-<input id=" <label>Payment Method</label>
+<label>Payment Method</label>
 <select id="paymentMethod">
   <option value="">পেমেন্ট মাধ্যম নির্বাচন করুন</option>
   <option value="Nagad">Nagad</option>
   <option value="Rocket">Rocket</option>
   <option value="bKash">bKash</option>
-</select>  senderNumber" type="tel" placeholder="আপনার পেমেন্ট নম্বর">
+</select>
+
+<label>Sender Number</label>
+<input id="senderNumber" type="tel" placeholder="আপনার পেমেন্ট নম্বর">
+
 <label>Transaction ID</label>
 <input id="transactionId" placeholder="Transaction ID">
+
+<button class="submit" onclick="submitPayment()">Submit Payment</button>
+<p class="note">পেমেন্টের তথ্য Admin যাচাই করবেন।</p>
 <button class="submit" onclick="submitPayment()">Submit Payment</button>
 <p class="note">এটি ডেমো ফর্ম। তথ্য Admin-এর কাছে পাঠানো বা পেমেন্ট যাচাই করা হয় না।</p>
 </div>
