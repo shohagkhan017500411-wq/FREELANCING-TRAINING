@@ -277,7 +277,7 @@ const VIDEO_URLS = {
 let recorder = null;
 let audioChunks = [];
 let currentUser = null;
-let unlockedCourses = JSON.parse(localStorage.getItem("unlockedCourses") || "[]");
+ let unlockedCourses = []; JSON.parse(localStorage.getItem("unlockedCourses") || "[]");
 
 // ======================================
 // NAVIGATION
