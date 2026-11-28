@@ -607,7 +607,7 @@ async function submitPayment(){
 }
 
 
-function showPaymentStatus(){
+async function showPaymentStatus(){
   const area = document.getElementById("paymentStatus");
 
   if(!currentUser){
@@ -615,31 +615,49 @@ function showPaymentStatus(){
     return;
   }
 
-  const payments = JSON.parse(localStorage.getItem("demoPayments_" + currentUser.id) || "[]");
+  area.textContent = "Payment Status লোড হচ্ছে...";
 
-  if(!payments.length){
-    area.textContent = "এখনো কোনো পেমেন্ট জমা দেওয়া হয়নি।";
+  const {data,error} = await supabaseClient
+    .from("payment_submissions")
+    .select("course_title,transaction_id,status,created_at")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false});
+
+  if(error){
+    area.textContent = "Payment Status লোড করা যায়নি: " + error.message;
     return;
   }
 
   area.innerHTML = "";
 
-  payments.slice().reverse().forEach(payment=>{
+  if(!data || data.length === 0){
+    area.textContent = "এখনো কোনো পেমেন্ট জমা দেওয়া হয়নি।";
+    return;
+  }
+
+  data.forEach(payment=>{
     const box = document.createElement("div");
     box.className = "wallet";
 
     const title = document.createElement("b");
-    title.textContent = payment.course;
+    title.textContent = payment.course_title || "Course";
 
-    const details = document.createElement("p");
-    details.className = "note";
-    details.textContent = "Transaction ID: " + payment.transactionId;
+    const trx = document.createElement("p");
+    trx.className = "note";
+    trx.textContent = "Transaction ID: " + (payment.transaction_id || "");
 
     const status = document.createElement("p");
     status.className = "status";
-    status.textContent = "Status: " + payment.status;
 
-    box.append(title,details,status);
+    const labels = {
+      pending:"Admin যাচাই করছেন",
+      approved:"Approved — কোর্স Unlock হয়েছে",
+      rejected:"Rejected — কোর্স এখনো Lock আছে"
+    };
+
+    status.textContent = "Status: " + (labels[payment.status] || payment.status);
+
+    box.append(title,trx,status);
     area.append(box);
   });
 }
