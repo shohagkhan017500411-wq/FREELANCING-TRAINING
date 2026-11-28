@@ -666,8 +666,18 @@ async function showPaymentStatus(){
 // VIDEO AND MEMBERS DEMO
 // ======================================
 
-function openCourse(name){
+async function openCourse(name){
+  await loadApprovedCourses();
+
+  if(!unlockedCourses.includes(name)){
+    alert("এই কোর্সটি Admin এখনো Approve করেননি।");
+    showPage("purchase");
+    document.getElementById("selectedCourse").value = name;
+    return;
+  }
+
   document.getElementById("courseTitle").textContent = name;
+
   const url = VIDEO_URLS[name];
   const box = document.getElementById("videoBox");
 
