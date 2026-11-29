@@ -693,7 +693,18 @@ async function openCourse(name){
 
   document.getElementById("courseTitle").textContent = name;
 
-  const url = VIDEO_URLS[name];
+  const {data: liveData, error: liveError} = await supabaseClient
+  .from("active_class_live")
+  .select("youtube_video_id, folder_name, is_live")
+  .eq("is_live", true)
+  .eq("folder_name", name)
+  .maybeSingle();
+
+if(liveError) console.error("Live load error:", liveError);
+
+const url = liveData?.youtube_video_id
+  ? "https://www.youtube.com/embed/" + liveData.youtube_video_id
+  : null;
   const box = document.getElementById("videoBox");
 
   if(url){
